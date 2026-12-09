@@ -11,7 +11,9 @@
   * { box-sizing:border-box; }
   body { margin:0; font-family:Poppins, Arial, sans-serif; background:var(--arena); color:var(--tinta); }
   main { max-width:520px; margin:0 auto; padding:28px 20px 40px; }
-  .marca { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--vino); margin:0 0 22px; }
+  .marca { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--vino); margin:0 0 10px; text-align:center; }
+  .logo { text-align:center; margin:0 0 20px; }
+  .ico { width:18px; height:18px; vertical-align:-3px; margin-right:6px; border-radius:4px; }
   .semaforo { display:flex; align-items:center; gap:18px; background:#fff; border-radius:16px; padding:22px; }
   .luz { width:64px; height:64px; border-radius:50%; flex:none; background:#ccc; box-shadow:0 0 0 6px rgba(0,0,0,.05); }
   .ok .luz { background:var(--ok); } .aviso .luz { background:var(--aviso); } .falla .luz { background:var(--falla); }
@@ -29,7 +31,13 @@
 </head>
 <body>
 <main>
-  <p class="marca">Pensando Psicoanálisis · Sendum</p>
+  <p class="marca">Pensando Psicoanálisis</p>
+  <div class="logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="72" height="72" role="img" aria-label="Pensando Psicoanálisis">
+  <circle cx="500" cy="500" r="482" fill="#F4EADB" stroke="#B49190" stroke-width="36"></circle>
+  <line x1="500" y1="396" x2="500" y2="800" stroke="#0A0A0A" stroke-width="93" stroke-linecap="round"></line>
+  <path d="M330 211 V469 A170 170 0 0 0 670 469 V211" fill="none" stroke="#966768" stroke-width="61" stroke-linecap="round"></path>
+  <circle cx="500" cy="233" r="54" fill="#0A0A0A"></circle>
+</svg></div>
   <section class="semaforo" id="sem">
     <div class="luz" aria-hidden="true"></div>
     <div><h1 id="titulo">Consultando…</h1><p class="sub" id="sub">&nbsp;</p></div>
@@ -58,7 +66,9 @@ async function cargar() {
     for (const c of s.chequeos) {
       const li = document.createElement("li");
       li.innerHTML = '<span class="punto ' + c.nivel + '"></span><span></span>';
-      li.lastChild.textContent = c.nombre;
+      const dom = { "Tiendup": "tiendup.com", "MailerLite": "mailerlite.com" }[c.nombre.replace("Conexión con ", "")];
+      if (dom) { const i = document.createElement("img"); i.className = "ico"; i.alt = ""; i.src = "https://www.google.com/s2/favicons?domain=" + dom + "&sz=64"; li.lastChild.appendChild(i); }
+      li.lastChild.appendChild(document.createTextNode(c.nombre));
       const d = document.createElement("span"); d.className = "det"; d.textContent = c.detalle; li.lastChild.appendChild(d);
       $("lista").appendChild(li);
     }
