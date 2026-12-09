@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Estado · Pensando Psicoanálisis</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root { --vino:#814456; --ciruela:#5a2d3a; --arena:#f6ead8; --tinta:#0a0a0a; --ok:#2e7d4f; --aviso:#c98a12; --falla:#b3261e; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Poppins, Arial, sans-serif; background:var(--arena); color:var(--tinta); }
+  main { max-width:520px; margin:0 auto; padding:28px 20px 40px; }
+  .marca { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--vino); margin:0 0 22px; }
+  .semaforo { display:flex; align-items:center; gap:18px; background:#fff; border-radius:16px; padding:22px; }
+  .luz { width:64px; height:64px; border-radius:50%; flex:none; background:#ccc; box-shadow:0 0 0 6px rgba(0,0,0,.05); }
+  .ok .luz { background:var(--ok); } .aviso .luz { background:var(--aviso); } .falla .luz { background:var(--falla); }
+  h1 { font-size:22px; margin:0; color:var(--ciruela); }
+  .sub { margin:4px 0 0; font-size:13px; color:#555; }
+  ul { list-style:none; padding:0; margin:18px 0 0; background:#fff; border-radius:16px; }
+  li { display:flex; gap:12px; align-items:flex-start; padding:14px 18px; border-top:1px solid #eee; font-size:15px; }
+  li:first-child { border-top:0; }
+  .punto { width:12px; height:12px; border-radius:50%; margin-top:6px; flex:none; }
+  .punto.ok { background:var(--ok); } .punto.aviso { background:var(--aviso); } .punto.falla { background:var(--falla); }
+  .det { display:block; font-size:13px; color:#666; }
+  .pie { font-size:12px; color:#777; margin-top:18px; line-height:1.5; }
+  button { font:inherit; font-size:13px; background:none; border:1px solid var(--vino); color:var(--vino); border-radius:20px; padding:6px 14px; cursor:pointer; }
+</style>
+</head>
+<body>
+<main>
+  <p class="marca">Pensando Psicoanálisis · Sendum</p>
+  <section class="semaforo" id="sem">
+    <div class="luz" aria-hidden="true"></div>
+    <div><h1 id="titulo">Consultando…</h1><p class="sub" id="sub">&nbsp;</p></div>
+  </section>
+  <ul id="lista"></ul>
+  <p class="pie">Conexión entre la tienda (Tiendup) y MailerLite. Se actualiza sola cada minuto.<br>
+    Amarillo = para mirar, no es urgente. Rojo = escribile a Sendum.</p>
+  <button onclick="cargar()">Actualizar ahora</button>
+</main>
+<script>
+const URL_SALUD = "https://bhykkcmduixlgbnaddsu.supabase.co/functions/v1/puente-ileana?salud=";
+const TEXTO = { ok: ["Todo funcionando", "La tienda y MailerLite están conectadas."],
+  aviso: ["Hay algo para mirar", "Funciona, pero algo no está como siempre."],
+  falla: ["Algo se frenó", "Avisale a Sendum."] };
+const $ = (id) => document.getElementById(id);
+async function cargar() {
+  const clave = location.hash.slice(1);
+  try {
+    const r = await fetch(URL_SALUD + encodeURIComponent(clave), { cache: "no-store" });
+    if (r.status === 401) throw new Error("El link no es válido: pedile a Sendum el link completo.");
+    if (!r.ok) throw new Error("El puente no respondió (" + r.status + ").");
+    const s = await r.json();
+    $("sem").className = "semaforo " + s.nivel;
+    [$("titulo").textContent, $("sub").textContent] = TEXTO[s.nivel];
+    $("lista").innerHTML = "";
+    for (const c of s.chequeos) {
+      const li = document.createElement("li");
+      li.innerHTML = '<span class="punto ' + c.nivel + '"></span><span></span>';
+      li.lastChild.textContent = c.nombre;
+      const d = document.createElement("span"); d.className = "det"; d.textContent = c.detalle; li.lastChild.appendChild(d);
+      $("lista").appendChild(li);
+    }
+    $("sub").textContent += " Consultado " + new Date(s.consultado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + ".";
+  } catch (e) {
+    $("sem").className = "semaforo falla";
+    $("titulo").textContent = "No se pudo consultar";
+    $("sub").textContent = e.message.startsWith("El ") ? e.message : "Revisá tu conexión a internet y probá de nuevo.";
+  }
+}
+cargar(); setInterval(cargar, 60e3);
+</script>
+</body>
+</html>
