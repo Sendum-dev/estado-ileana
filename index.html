@@ -72,7 +72,7 @@ async function cargar() {
       const d = document.createElement("span"); d.className = "det"; d.textContent = c.detalle; li.lastChild.appendChild(d);
       $("lista").appendChild(li);
     }
-    $("sub").textContent += " Consultado " + new Date(s.consultado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit" }) + ".";
+    $("sub").textContent += " Consultado " + new Date(s.consultado).toLocaleTimeString("es-AR", { hour: "2-digit", minute: "2-digit", hour12: false }) + " h.";
   } catch (e) {
     $("sem").className = "semaforo falla";
     $("titulo").textContent = "No se pudo consultar";
